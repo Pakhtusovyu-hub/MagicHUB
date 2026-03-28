@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MagicHUB">
+<meta name="description" content="AI-маркетплейс ботов в Telegram">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>MagicHUB AI</title>
+<style>
+:root {
+  --bg:     #050810;
+  --bg2:    #080d18;
+  --bg3:    #0c1220;
+  --bg4:    #111827;
+  --border: rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --cyan:   #00d4ff;
+  --violet: #a855f7;
+  --pink:   #f472b6;
+  --green:  #34d399;
+  --amber:  #fbbf24;
+  --text:   #f0f4ff;
+  --muted:  #6b7a9f;
+  --dim:    #374151;
+  --font:   'Outfit', sans-serif;
+  --mono:   'JetBrains Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:     #f8faff;
+    --bg2:    #ffffff;
+    --bg3:    #f1f5ff;
+    --bg4:    #e8eeff;
+    --border: rgba(0,0,0,0.07);
+    --border2:rgba(0,0,0,0.12);
+    --text:   #0d1220;
+    --muted:  #64748b;
+    --dim:    #94a3b8;
+  }
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html { height:100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ── CANVAS BG ── */
+#cv {
+  position: fixed; inset: 0;
+  z-index: 0; pointer-events: none;
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: light) { #cv { opacity: 0.15; } }
+
+/* ── APP SHELL ── */
+.app {
+  position: relative; z-index: 1;
+  height: 100%; display: flex; flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  flex-shrink: 0;
+  padding: 16px 20px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(5,8,16,0.6);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+@media (prefers-color-scheme: light) {
+  .topbar { background: rgba(248,250,255,0.85); }
+}
+
+.logo {
+  font-size: 20px; font-weight: 900; letter-spacing: -0.5px;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.balance-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  padding: 6px 12px; border-radius: 50px;
+  font-size: 13px; font-weight: 700;
+  font-family: var(--mono);
+  color: var(--cyan);
+  cursor: pointer;
+}
+
+.notif-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer;
+  transition: background .2s;
+}
+.notif-btn:active { background: var(--bg4); }
+
+/* ── SCROLL AREA ── */
+.scroll {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+.scroll::-webkit-scrollbar { display: none; }
+
+/* ── HERO ── */
+.hero {
+  padding: 28px 20px 24px;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--cyan); padding: 5px 12px; border-radius: 100px;
+  font-size: 11px; font-weight: 600; font-family: var(--mono);
+  margin-bottom: 16px;
+}
+.pulse { width:5px;height:5px;border-radius:50%;background:var(--cyan); animation: pd 2s infinite; }
+@keyframes pd { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero h1 {
+  font-size: 32px; font-weight: 900; letter-spacing: -1.2px;
+  line-height: 1.1; margin-bottom: 10px;
+}
+.grad {
+  background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero-sub { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
+
+.hero-stats {
+  display: flex; gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+}
+.hs {
+  flex: 1; padding: 14px 12px; text-align: center;
+  border-right: 1px solid var(--border);
+  background: var(--bg2);
+}
+.hs:last-child { border-right: none; }
+.hs-val { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; }
+.hs-val span { color: var(--cyan); }
+.hs-lbl { font-size: 10px; color: var(--dim); margin-top: 2px; font-weight: 500; }
+
+/* ── SECTION TITLE ── */
+.sec { padding: 24px 20px 12px; }
+.sec-tag { font-family: var(--mono); font-size: 10px; color: var(--cyan); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.sec-h { font-size: 22px; font-weight: 800; letter-spacing: -0.6px; }
+.sec-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── BOTS GRID ── */
+.bots-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; padding: 0 20px 8px;
+}
+
+.bot-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: transform .15s, border-color .2s;
+  position: relative; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.bot-card:active { transform: scale(0.97); }
+
+.bot-card::before {
+  content: ''; position: absolute;
+  inset: 0; border-radius: 18px;
+  opacity: 0; transition: opacity .3s;
+}
+.bc-c::before { background: radial-gradient(circle at 20% 20%, rgba(0,212,255,.08), transparent 60%); }
+.bc-v::before { background: radial-gradient(circle at 20% 20%, rgba(168,85,247,.08), transparent 60%); }
+.bc-p::before { background: radial-gradient(circle at 20% 20%, rgba(244,114,182,.08), transparent 60%); }
+.bc-g::before { background: radial-gradient(circle at 20% 20%, rgba(52,211,153,.08), transparent 60%); }
+.bc-a::before { background: radial-gradient(circle at 20% 20%, rgba(251,191,36,.08), transparent 60%); }
+.bot-card:active::before { opacity: 1; }
+
+.bc-c:active { border-color: rgba(0,212,255,.3); }
+.bc-v:active { border-color: rgba(168,85,247,.3); }
+.bc-p:active { border-color: rgba(244,114,182,.3); }
+.bc-g:active { border-color: rgba(52,211,153,.3); }
+.bc-a:active { border-color: rgba(251,191,36,.3); }
+
+.card-icon {
+  width: 44px; height: 44px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 12px;
+}
+.ci-c { background: rgba(0,212,255,.12); }
+.ci-v { background: rgba(168,85,247,.12); }
+.ci-p { background: rgba(244,114,182,.12); }
+.ci-g { background: rgba(52,211,153,.12); }
+.ci-a { background: rgba(251,191,36,.12); }
+
+.card-badge {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 9px; font-weight: 700; letter-spacing: 1px;
+  padding: 2px 7px; border-radius: 100px; font-family: var(--mono);
+}
+.cb-h { background: rgba(244,114,182,.15); color: var(--pink); }
+.cb-n { background: rgba(52,211,153,.15); color: var(--green); }
+
+.card-name { font-size: 15px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
+.card-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+.card-cost {
+  font-family: var(--mono); font-size: 11px; color: var(--dim);
+}
+.card-cost strong { font-size: 13px; color: var(--text); }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  margin: 0 20px 16px;
+  background: linear-gradient(135deg, rgba(0,212,255,.1), rgba(168,85,247,.1));
+  border: 1px solid rgba(0,212,255,.2);
+  border-radius: 18px;
+  padding: 18px;
+  display: none;
+  align-items: center;
+  gap: 14px;
+}
+.install-banner.show { display: flex; }
+.ib-icon { font-size: 32px; flex-shrink: 0; }
+.ib-text { flex: 1; }
+.ib-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+.ib-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.ib-btn {
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #fff; border: none; padding: 9px 16px;
+  border-radius: 50px; font-weight: 700; font-size: 12px;
+  cursor: pointer; font-family: var(--font); white-space: nowrap;
+  flex-shrink: 0;
+}
+.ib-close {
+  position: absolute; top: 10px; right: 10px;
+  background: none; border: none; color: var(--dim);
+  font-size: 18px; cursor: pointer; line-height: 1;
+}
+
+/* iOS install guide */
+.ios-guide {
+  margin: 0 20px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: none;
+}
+.ios-guide.show { display: block; }
+.ios-title { font-size: 14px; font-weight: 800; margin-bottom: 12px; }
+.ios-steps { display: flex; flex-direction: column; gap: 10px; }
+.ios-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.ios-num {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--cyan);
+  flex-shrink: 0; font-family: var(--mono);
+}
+.ios-arrow { color: var(--cyan); font-size: 16px; }
+
+/* ── PLANS STRIP ── */
+.plans-strip {
+  display: flex; gap: 12px;
+  padding: 0 20px 8px;
+  overflow-x: auto;
+}
+.plans-strip::-webkit-scrollbar { display: none; }
+
+.plan-pill {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  flex-shrink: 0;
+  min-width: 140px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.plan-pill.featured {
+  background: linear-gradient(135deg, rgba(0,212,255,.08), rgba(168,85,247,.06));
+  border-color: rgba(0,212,255,.25);
+}
+.pp-name { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; margin-bottom: 8px; }
+.pp-stars { font-size: 28px; font-weight: 900; letter-spacing: -1px; margin-bottom: 2px; }
+.pp-price { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+.pp-btn {
+  display: block; text-align: center;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #fff; border: none;
+  padding: 8px; border-radius: 50px;
+  font-weight: 700; font-size: 12px;
+  cursor: pointer; font-family: var(--font);
+  text-decoration: none;
+}
+.pp-btn-o {
+  display: block; text-align: center;
+  border: 1px solid var(--border2); color: var(--muted);
+  padding: 8px; border-radius: 50px;
+  font-weight: 700; font-size: 12px;
+  cursor: pointer; font-family: var(--font);
+  text-decoration: none; background: transparent;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  flex-shrink: 0;
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: rgba(5,8,16,0.85);
+  backdrop-filter: blur(20px);
+  padding-bottom: var(--safe-bot);
+}
+@media (prefers-color-scheme: light) {
+  .bottom-nav { background: rgba(248,250,255,0.9); }
+}
+
+.nav-item {
+  flex: 1; padding: 10px 0;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 4px;
+  cursor: pointer;
+  transition: opacity .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item:active { opacity: .6; }
+.nav-icon { font-size: 22px; }
+.nav-lbl { font-size: 10px; font-weight: 600; color: var(--dim); }
+.nav-item.active .nav-lbl { color: var(--cyan); }
+
+/* ── BOT DETAIL SHEET ── */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.6);
+  backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s;
+}
+.sheet-overlay.open { opacity: 1; pointer-events: all; }
+
+.sheet {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 201;
+  background: var(--bg2);
+  border-top: 1px solid var(--border2);
+  border-radius: 28px 28px 0 0;
+  padding-bottom: var(--safe-bot);
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.32,0,.67,0);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.sheet.open { transform: translateY(0); transition-timing-function: cubic-bezier(.33,1,.68,1); }
+
+.sheet-handle {
+  width: 40px; height: 4px; border-radius: 2px;
+  background: var(--border2); margin: 14px auto 0;
+}
+
+.sheet-content { padding: 20px 24px 32px; }
+
+.sheet-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+.sheet-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 30px; flex-shrink: 0;
+}
+.sheet-meta { flex: 1; }
+.sheet-name { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 4px; }
+.sheet-tagline { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+.sheet-cost-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.sheet-cost-icon { font-size: 24px; }
+.sheet-cost-text { flex: 1; }
+.sheet-cost-label { font-size: 12px; color: var(--dim); font-weight: 500; }
+.sheet-cost-val { font-size: 16px; font-weight: 800; font-family: var(--mono); }
+
+.sheet-desc { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 20px; }
+
+.sheet-features { margin-bottom: 24px; }
+.sf-title { font-size: 12px; font-weight: 700; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; font-family: var(--mono); margin-bottom: 12px; }
+.sf-list { display: flex; flex-direction: column; gap: 10px; }
+.sf-item { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.sf-check { color: var(--green); font-size: 16px; flex-shrink: 0; }
+
+.sheet-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.sheet-tag {
+  font-size: 12px; font-weight: 600;
+  padding: 5px 12px; border-radius: 8px;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--dim); font-family: var(--mono);
+}
+
+.sheet-open-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  color: #fff; border: none; border-radius: 18px;
+  font-size: 16px; font-weight: 800;
+  cursor: pointer; font-family: var(--font);
+  box-shadow: 0 8px 32px rgba(0,212,255,.2);
+  text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.sheet-open-btn:active { transform: scale(0.98); box-shadow: 0 4px 16px rgba(0,212,255,.15); }
+
+/* ── PUSH PERMISSION ── */
+.push-banner {
+  margin: 0 20px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+  display: none;
+  align-items: center; gap: 12px;
+}
+.push-banner.show { display: flex; }
+.push-text { flex: 1; font-size: 13px; }
+.push-title { font-weight: 700; margin-bottom: 2px; }
+.push-sub { color: var(--muted); font-size: 12px; }
+.push-btn {
+  background: var(--cyan); color: #050810; border: none;
+  padding: 8px 14px; border-radius: 50px;
+  font-weight: 700; font-size: 12px;
+  cursor: pointer; font-family: var(--font); flex-shrink: 0;
+}
+.push-dismiss {
+  background: none; border: none; color: var(--dim);
+  font-size: 18px; cursor: pointer; flex-shrink: 0; line-height: 1;
+}
+
+/* ── PAGE VIEWS ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── FAQ PAGE ── */
+.faq-list { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+.faq-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.faq-q {
+  padding: 16px 18px; font-weight: 700; font-size: 14px;
+  cursor: pointer; display: flex; justify-content: space-between;
+  align-items: center; gap: 12px;
+}
+.faq-ico { font-size: 18px; color: var(--dim); transition: transform .3s; flex-shrink: 0; }
+.faq-item.open .faq-ico { transform: rotate(45deg); color: var(--cyan); }
+.faq-a { display: none; padding: 0 18px 16px; font-size: 13px; color: var(--muted); line-height: 1.75; }
+.faq-item.open .faq-a { display: block; }
+
+/* ── PROFILE PAGE ── */
+.profile-card {
+  margin: 0 20px 16px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px;
+}
+.profile-top { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.profile-avatar {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 900; color: #fff; -webkit-text-fill-color: #fff;
+}
+.profile-name { font-size: 20px; font-weight: 800; }
+.profile-id { font-size: 12px; color: var(--dim); font-family: var(--mono); margin-top: 3px; }
+.profile-bal {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pb-label { font-size: 12px; color: var(--dim); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; }
+.pb-val { font-size: 32px; font-weight: 900; color: var(--cyan); font-family: var(--mono); letter-spacing: -1px; }
+.pb-sub { font-size: 11px; color: var(--dim); }
+
+.ref-card {
+  margin: 0 20px 16px;
+  background: linear-gradient(135deg, rgba(0,212,255,.07), rgba(168,85,247,.07));
+  border: 1px solid rgba(0,212,255,.2);
+  border-radius: 20px; padding: 20px;
+}
+.ref-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+.ref-desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+.ref-link {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.ref-link-text { flex: 1; font-family: var(--mono); font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-copy {
+  background: var(--cyan); color: #050810; border: none;
+  padding: 6px 12px; border-radius: 8px;
+  font-weight: 700; font-size: 12px; cursor: pointer;
+  font-family: var(--font); flex-shrink: 0;
+}
+.ref-stats { display: flex; gap: 12px; }
+.ref-stat { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+.rs-val { font-size: 22px; font-weight: 900; }
+.rs-lbl { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+/* ── SPLASH SCREEN ── */
+.splash {
+  position: fixed; inset: 0; z-index: 999;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+  transition: opacity .4s .2s, transform .4s .2s;
+}
+.splash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+.splash-logo {
+  font-size: 48px; font-weight: 900; letter-spacing: -2px;
+  background: linear-gradient(135deg, var(--cyan), var(--violet), var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.splash-sub { font-size: 15px; color: var(--muted); }
+.splash-loader {
+  width: 40px; height: 2px; background: var(--border);
+  border-radius: 2px; overflow: hidden;
+  margin-top: 10px;
+}
+.splash-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  border-radius: 2px;
+  animation: load 1.2s ease forwards .3s;
+}
+@keyframes load { to { width: 100%; } }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo">MagicHUB</div>
+  <div class="splash-sub">AI-маркетплейс ботов</div>
+  <div class="splash-loader"><div class="splash-bar"></div></div>
+</div>
+
+<!-- CANVAS -->
+<canvas id="cv"></canvas>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">MagicHUB</div>
+    <div class="topbar-right">
+      <div class="balance-chip" onclick="showPage('profile')">⭐ 248</div>
+      <div class="notif-btn" id="notifBtn" onclick="requestPush()">🔔</div>
+    </div>
+  </div>
+
+  <!-- SCROLL -->
+  <div class="scroll" id="mainScroll">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+
+      <!-- INSTALL BANNER (Android) -->
+      <div class="install-banner" id="installBanner" style="position:relative;">
+        <span class="ib-icon">📲</span>
+        <div class="ib-text">
+          <div class="ib-title">Добавить на экран</div>
+          <div class="ib-sub">Открывай MagicHUB одним тапом — без Telegram</div>
+        </div>
+        <button class="ib-btn" id="installBtn">Добавить</button>
+        <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('show')">×</button>
+      </div>
+
+      <!-- iOS GUIDE -->
+      <div class="ios-guide" id="iosGuide">
+        <div class="ios-title">📲 Добавь MagicHUB на рабочий стол</div>
+        <div class="ios-steps">
+          <div class="ios-step"><div class="ios-num">1</div>Нажми <span class="ios-arrow">⎋</span> «Поделиться» внизу Safari</div>
+          <div class="ios-step"><div class="ios-num">2</div>Прокрути и выбери «На экран "Домой"»</div>
+          <div class="ios-step"><div class="ios-num">3</div>Нажми «Добавить» — готово! 🎉</div>
+        </div>
+      </div>
+
+      <!-- PUSH BANNER -->
+      <div class="push-banner" id="pushBanner">
+        <span style="font-size:24px;">🔔</span>
+        <div class="push-text">
+          <div class="push-title">Включить уведомления?</div>
+          <div class="push-sub">Узнавай о новых ботах и акциях первым</div>
+        </div>
+        <button class="push-btn" onclick="requestPush()">Да</button>
+        <button class="push-dismiss" onclick="document.getElementById('pushBanner').classList.remove('show')">×</button>
+      </div>
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-badge"><div class="pulse"></div>AI-маркетплейс</div>
+        <h1>Все AI-боты<br>в одном <span class="grad">приложении</span></h1>
+        <p class="hero-sub">Фото, музыка, видео, тексты — прямо в Telegram. Один баланс звёзд для всех ботов.</p>
+        <div class="hero-stats">
+          <div class="hs"><div class="hs-val">7<span>+</span></div><div class="hs-lbl">Ботов</div></div>
+          <div class="hs"><div class="hs-val">20<span>⭐</span></div><div class="hs-lbl">Бесплатно</div></div>
+          <div class="hs"><div class="hs-val">1</div><div class="hs-lbl">Баланс</div></div>
+        </div>
+      </div>
+
+      <!-- BOTS -->
+      <div class="sec">
+        <div class="sec-tag">// каталог</div>
+        <div class="sec-h">Выбери бота</div>
+        <div class="sec-sub">Нажми — открою подробности</div>
+      </div>
+
+      <div class="bots-grid">
+        <div class="bot-card bc-c" onclick="openBot('photo')">
+          <div class="card-badge cb-h">HOT</div>
+          <div class="card-icon ci-c">🎨</div>
+          <div class="card-name">Magic Photo</div>
+          <div class="card-desc">Генерация и обработка фото</div>
+          <div class="card-cost">от <strong>5 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-v" onclick="openBot('music')">
+          <div class="card-badge cb-n">NEW</div>
+          <div class="card-icon ci-v">🎵</div>
+          <div class="card-name">Magic Music</div>
+          <div class="card-desc">Треки любого жанра</div>
+          <div class="card-cost">от <strong>8 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-p" onclick="openBot('video')">
+          <div class="card-badge cb-n">NEW</div>
+          <div class="card-icon ci-p">🎬</div>
+          <div class="card-name">Magic Video</div>
+          <div class="card-desc">Клипы и TikTok-тренды</div>
+          <div class="card-cost">от <strong>15 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-g" onclick="openBot('write')">
+          <div class="card-icon ci-g">✍️</div>
+          <div class="card-name">Magic Write</div>
+          <div class="card-desc">Тексты и копирайтинг</div>
+          <div class="card-cost">от <strong>2 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-a" onclick="openBot('biz')">
+          <div class="card-icon ci-a">💼</div>
+          <div class="card-name">Magic Biz</div>
+          <div class="card-desc">Бизнес-планы и PDF</div>
+          <div class="card-cost">от <strong>3 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-c" onclick="openBot('chat')">
+          <div class="card-icon ci-c">💬</div>
+          <div class="card-name">Magic Chat</div>
+          <div class="card-desc">Свободный AI-диалог</div>
+          <div class="card-cost">от <strong>1 ⭐</strong></div>
+        </div>
+        <div class="bot-card bc-v" onclick="openBot('astro')">
+          <div class="card-icon ci-v">🔮</div>
+          <div class="card-name">Magic Astro</div>
+          <div class="card-desc">Гороскопы и совместимость</div>
+          <div class="card-cost">от <strong>2 ⭐</strong></div>
+        </div>
+      </div>
+
+      <!-- PLANS -->
+      <div class="sec">
+        <div class="sec-tag">// тарифы</div>
+        <div class="sec-h">Пополнить баланс</div>
+      </div>
+
+      <div class="plans-strip">
+        <div class="plan-pill">
+          <div class="pp-name">СТАРТ</div>
+          <div class="pp-stars">50 ⭐</div>
+          <div class="pp-price">99 ₽</div>
+          <a href="https://t.me/magichub_bot?start=buy50" class="pp-btn-o">Купить</a>
+        </div>
+        <div class="plan-pill featured">
+          <div class="pp-name">СТАНДАРТ</div>
+          <div class="pp-stars">150 ⭐</div>
+          <div class="pp-price">299 ₽</div>
+          <a href="https://t.me/magichub_bot?start=buy150" class="pp-btn">Купить</a>
+        </div>
+        <div class="plan-pill">
+          <div class="pp-name">ПРО</div>
+          <div class="pp-stars">400 ⭐</div>
+          <div class="pp-price">799 ₽</div>
+          <a href="https://t.me/magichub_bot?start=buy400" class="pp-btn-o">Купить</a>
+        </div>
+        <div class="plan-pill">
+          <div class="pp-name">ПРО 12</div>
+          <div class="pp-stars">1000 ⭐</div>
+          <div class="pp-price">1 990 ₽</div>
+          <a href="https://t.me/magichub_bot?start=buy1000" class="pp-btn-o">Купить</a>
+        </div>
+      </div>
+
+      <div style="height:24px;"></div>
+    </div><!-- /page-home -->
+
+    <!-- FAQ PAGE -->
+    <div class="page" id="page-faq">
+      <div class="sec"><div class="sec-tag">// вопросы</div><div class="sec-h">FAQ</div></div>
+      <div class="faq-list">
+        <div class="faq-item open">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Как работают звёзды?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">Один баланс для всех ботов. Чат — 1⭐, фото — 5⭐, трек — 8⭐, видео — 15⭐. Пополнение через Telegram Stars.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Сгорают ли звёзды?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">Нет. Звёзды хранятся без срока действия. Тратьте когда удобно.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Как получить бесплатные звёзды?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">20 звёзд при первом запуске. Плюс +5 за каждого приглашённого друга. Ваш друг получает +3 при регистрации.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Как добавить на рабочий стол?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">Android: браузер предложит автоматически. iOS Safari: нажми «Поделиться» → «На экран "Домой"» → «Добавить».</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Какое качество генерации?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">Photo — Imagen 4 + Gemini 2.5 (Google). Music — ElevenLabs. Video — fal.ai (Luma/Kling/Hailuo). Только топовые модели.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>Можно ли использовать контент коммерчески?</span><span class="faq-ico">+</span></div>
+          <div class="faq-a">Да, на платных тарифах разрешено коммерческое использование контента.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="sec"><div class="sec-tag">// кабинет</div><div class="sec-h">Мой профиль</div></div>
+
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="profile-avatar">M</div>
+          <div>
+            <div class="profile-name">Пользователь</div>
+            <div class="profile-id">ID: #00471</div>
+          </div>
+        </div>
+        <div class="profile-bal">
+          <div>
+            <div class="pb-label">Баланс</div>
+            <div class="pb-val">248</div>
+            <div class="pb-sub">звёзд доступно</div>
+          </div>
+          <div style="font-size:40px;">⭐</div>
+        </div>
+      </div>
+
+      <div class="ref-card">
+        <div class="ref-title">👥 Реферальная программа</div>
+        <div class="ref-desc">Приглашай друзей — получай звёзды за каждого</div>
+        <div class="ref-link">
+          <div class="ref-link-text">t.me/magichub_bot?start=ref_00471</div>
+          <button class="ref-copy" onclick="copyRef()">Копировать</button>
+        </div>
+        <div class="ref-stats">
+          <div class="ref-stat"><div class="rs-val">0</div><div class="rs-lbl">Друзей</div></div>
+          <div class="ref-stat"><div class="rs-val">0⭐</div><div class="rs-lbl">Заработано</div></div>
+          <div class="ref-stat"><div class="rs-val">+5⭐</div><div class="rs-lbl">За друга</div></div>
+        </div>
+      </div>
+
+      <div style="height:24px;"></div>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showPage('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-lbl">Главная</div>
+    </div>
+    <div class="nav-item" id="nav-bots" onclick="showPage('home'); setTimeout(()=>document.querySelector('.bots-grid').scrollIntoView({behavior:'smooth'}),100)">
+      <div class="nav-icon">🤖</div>
+      <div class="nav-lbl">Боты</div>
+    </div>
+    <div class="nav-item" id="nav-faq" onclick="showPage('faq')">
+      <div class="nav-icon">❓</div>
+      <div class="nav-lbl">FAQ</div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="showPage('profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-lbl">Кабинет</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- BOT DETAIL SHEET -->
+<div class="sheet-overlay" id="overlay" onclick="closeBot()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-content">
+    <div class="sheet-top">
+      <div class="sheet-icon" id="s-icon"></div>
+      <div class="sheet-meta">
+        <div class="sheet-name" id="s-name"></div>
+        <div class="sheet-tagline" id="s-tagline"></div>
+      </div>
+    </div>
+    <div class="sheet-cost-row">
+      <div class="sheet-cost-icon">⭐</div>
+      <div class="sheet-cost-text">
+        <div class="sheet-cost-label">Стоимость</div>
+        <div class="sheet-cost-val" id="s-cost"></div>
+      </div>
+    </div>
+    <div class="sheet-desc" id="s-desc"></div>
+    <div class="sheet-features">
+      <div class="sf-title">// возможности</div>
+      <div class="sf-list" id="s-features"></div>
+    </div>
+    <div class="sheet-tags" id="s-tags"></div>
+    <a class="sheet-open-btn" id="s-link" href="#" target="_blank">
+      ✈ Открыть в Telegram
+    </a>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────
+const BOTS = {
+  photo: {
+    name: 'Magic Photo', tagline: 'AI-фотостудия где вы — звезда',
+    icon: '🎨', iconBg: 'rgba(0,212,255,.12)', cost: 'от 5 ⭐ / запрос',
+    desc: 'Генерация изображений по тексту, улучшение, стилизация, аватары и редактирование. Работает на Imagen 4 и Gemini 2.5 — топовых моделях Google.',
+    features: ['Генерация фото по тексту', 'Улучшение качества фото', 'Стилизация под арт', 'Создание аватаров', 'Редактирование объектов'],
+    tags: ['Imagen 4','Gemini 2.5','аватары','стилизация','улучшение'],
+    link: 'https://t.me/magichub_photo_bot'
+  },
+  music: {
+    name: 'Magic Music', tagline: 'Создание треков любого жанра и настроения',
+    icon: '🎵', iconBg: 'rgba(168,85,247,.12)', cost: 'от 8 ⭐ / трек',
+    desc: 'Создаёт полноценные mp3-треки с вокалом или инструментальные. Любой жанр, любое настроение, длина до 5 минут. Работает через ElevenLabs — официальный API.',
+    features: ['Треки с вокалом', 'Инструментальные треки', 'Любой жанр и стиль', 'До 5 минут длина', 'mp3 качество 128kbps'],
+    tags: ['ElevenLabs','mp3','вокал','инструментал','до 5 мин'],
+    link: 'https://t.me/magichub_music_bot'
+  },
+  video: {
+    name: 'Magic Video', tagline: 'Генерация клипов и TikTok-сценарии',
+    icon: '🎬', iconBg: 'rgba(244,114,182,.12)', cost: 'от 15 ⭐ / клип',
+    desc: 'Генерирует видео-клипы до 15 секунд по тексту или фото. Показывает TikTok-тренды — выбирай и создавай свою версию. Готово для Reels и Shorts.',
+    features: ['Генерация mp4 по тексту', 'Анимация фото', 'TikTok-тренды ниши', 'AI-сценарий видео', 'Озвучка ElevenLabs'],
+    tags: ['fal.ai','mp4','TikTok тренды','Reels','Shorts'],
+    link: 'https://t.me/magichub_video_bot'
+  },
+  write: {
+    name: 'Magic Write', tagline: 'Тексты и копирайтинг без усилий',
+    icon: '✍️', iconBg: 'rgba(52,211,153,.12)', cost: 'от 2 ⭐ / запрос',
+    desc: 'Посты для соцсетей, SEO-тексты, рерайт, письма, лендинги. Пишет быстро и качественно — редактировать почти не нужно.',
+    features: ['Посты для соцсетей', 'SEO-тексты', 'Рерайт и улучшение', 'Email-рассылки', 'Тексты лендингов'],
+    tags: ['посты','SEO','рерайт','письма','Gemini'],
+    link: 'https://t.me/magichub_write_bot'
+  },
+  biz: {
+    name: 'Magic Biz', tagline: 'Бизнес-планы и презентации за минуты',
+    icon: '💼', iconBg: 'rgba(251,191,36,.12)', cost: 'от 3 ⭐ / запрос',
+    desc: 'Бизнес-планы, анализ рынка, PDF-презентации и финансовые модели. Для стартапов, фрилансеров и малого бизнеса.',
+    features: ['Бизнес-планы', 'Анализ рынка', 'PDF-презентации', 'Финансовые модели', 'Питч-деки'],
+    tags: ['бизнес-план','PDF','анализ рынка','стартап','питч'],
+    link: 'https://t.me/magichub_biz_bot'
+  },
+  chat: {
+    name: 'Magic Chat', tagline: 'Свободный AI-диалог без ограничений',
+    icon: '💬', iconBg: 'rgba(0,212,255,.12)', cost: 'от 1 ⭐ / сообщение',
+    desc: 'Свободный диалог с AI. Вопросы, идеи, анализ, советы — без ограничений. Поддерживает голосовые сообщения. Запоминает контекст беседы.',
+    features: ['Любые вопросы и задачи', 'Голосовые сообщения', 'Контекст диалога', 'Анализ документов', 'Генерация идей'],
+    tags: ['голос','контекст','Gemini 2.5','анализ','без лимитов'],
+    link: 'https://t.me/magichub_chat_bot'
+  },
+  astro: {
+    name: 'Magic Astro', tagline: 'Астролог нового поколения',
+    icon: '🔮', iconBg: 'rgba(168,85,247,.12)', cost: 'от 2 ⭐ / запрос',
+    desc: 'Персональные гороскопы, совместимость знаков, натальная карта и предсказания. Астролог говорящий на языке современного AI.',
+    features: ['Дневные гороскопы', 'Совместимость знаков', 'Натальная карта', 'Предсказания', 'Анализ планет'],
+    tags: ['гороскоп','совместимость','натальная карта','планеты','знаки'],
+    link: 'https://t.me/magichub_astro_bot'
+  }
+};
+
+// ─── SPLASH ──────────────────────────────────────────
+setTimeout(() => { document.getElementById('splash').classList.add('hide'); }, 1400);
+
+// ─── CANVAS ──────────────────────────────────────────
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let nodes = [], W, H, mouse = {x:-999,y:-999};
+const ICONS = ['🎨','🎵','🎬','✍️','💼','💬','🔮','⭐','✨','🧠','⚡'];
+const COLS = ['rgba(0,212,255,','rgba(168,85,247,','rgba(244,114,182,','rgba(52,211,153,'];
+
+function resize() {
+  W = cv.width = window.innerWidth;
+  H = cv.height = window.innerHeight;
+}
+
+function mkNode() {
+  const isIco = Math.random() < 0.25;
+  return {
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35,
+    r: isIco ? 0 : Math.random()*2+1,
+    ico: isIco ? ICONS[Math.floor(Math.random()*ICONS.length)] : null,
+    icoSz: Math.random()*12+9,
+    col: COLS[Math.floor(Math.random()*COLS.length)],
+    a: Math.random()*.5+.2,
+    ph: Math.random()*Math.PI*2,
+    ps: Math.random()*.02+.008
+  };
+}
+
+function drawCanvas() {
+  ctx.clearRect(0,0,W,H);
+  const N = nodes;
+  for (let i=0;i<N.length;i++) {
+    for (let j=i+1;j<N.length;j++) {
+      const a=N[i],b=N[j];
+      const dx=a.x-b.x,dy=a.y-b.y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d>150) continue;
+      const alp=(1-d/150)*0.1;
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle=`rgba(0,212,255,${alp})`;ctx.lineWidth=.4;ctx.stroke();
+    }
+  }
+  for (const n of N) {
+    n.ph+=n.ps;
+    const pa=n.a*(0.6+Math.sin(n.ph)*.4);
+    if (n.ico) {
+      ctx.globalAlpha=pa*.7;
+      ctx.font=`${n.icoSz}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(n.ico,n.x,n.y);ctx.globalAlpha=1;
+    } else {
+      const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*3);
+      g.addColorStop(0,n.col+pa+')');g.addColorStop(1,n.col+'0)');
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r*3,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=n.col+pa+')';ctx.fill();
+    }
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<-40)n.x=W+40;if(n.x>W+40)n.x=-40;
+    if(n.y<-40)n.y=H+40;if(n.y>H+40)n.y=-40;
+  }
+  requestAnimationFrame(drawCanvas);
+}
+
+resize();
+nodes = Array.from({length: Math.min(Math.floor(W*H/8000),60)}, mkNode);
+drawCanvas();
+window.addEventListener('resize', resize);
+
+// ─── PAGES ───────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  document.getElementById('mainScroll').scrollTop = 0;
+}
+
+// ─── BOT SHEET ───────────────────────────────────────
+function openBot(id) {
+  const b = BOTS[id]; if(!b) return;
+  document.getElementById('s-icon').textContent = b.icon;
+  document.getElementById('s-icon').style.background = b.iconBg;
+  document.getElementById('s-name').textContent = b.name;
+  document.getElementById('s-tagline').textContent = b.tagline;
+  document.getElementById('s-cost').textContent = b.cost;
+  document.getElementById('s-desc').textContent = b.desc;
+  document.getElementById('s-link').href = b.link;
+  document.getElementById('s-features').innerHTML =
+    b.features.map(f=>`<div class="sf-item"><span class="sf-check">✓</span>${f}</div>`).join('');
+  document.getElementById('s-tags').innerHTML =
+    b.tags.map(t=>`<span class="sheet-tag">${t}</span>`).join('');
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+}
+
+function closeBot() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+}
+
+// close sheet on swipe down
+let startY = 0;
+document.getElementById('sheet').addEventListener('touchstart', e=>{ startY=e.touches[0].clientY; });
+document.getElementById('sheet').addEventListener('touchend', e=>{
+  if(e.changedTouches[0].clientY - startY > 80) closeBot();
+});
+
+// ─── INSTALL BANNER ──────────────────────────────────
+let deferredPrompt;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if (!isStandalone) {
+  if (isIOS) {
+    document.getElementById('iosGuide').classList.add('show');
+  } else {
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+  }
+}
+
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const res = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+// ─── PUSH ────────────────────────────────────────────
+function requestPush() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        document.getElementById('pushBanner').classList.remove('show');
+        document.getElementById('notifBtn').textContent = '🔔';
+        new Notification('MagicHUB', { body: 'Уведомления включены! 🎉', icon: 'icon-192.png' });
+      }
+    });
+  }
+}
+
+// Show push banner after 5s if not granted
+setTimeout(() => {
+  if (!isStandalone) return;
+  if (Notification.permission === 'default') {
+    document.getElementById('pushBanner').classList.add('show');
+  }
+}, 5000);
+
+// ─── SERVICE WORKER ──────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ─── REFERRAL COPY ───────────────────────────────────
+function copyRef() {
+  navigator.clipboard?.writeText('https://t.me/magichub_bot?start=ref_00471').then(()=>{
+    const btn = document.querySelector('.ref-copy');
+    btn.textContent = '✓ Скопировано';
+    setTimeout(()=>btn.textContent='Копировать', 2000);
+  });
+}
+</script>
+</body>
+</html>
